@@ -347,6 +347,24 @@ function foodMedia(item, detail = false) {
   return media;
 }
 
+function categoryPhoto(category) {
+  const path = assetPath(category.image);
+  if (!path) return null;
+
+  const picture = make('picture', 'menu-category-photo');
+  const source = make('source');
+  source.media = '(min-width: 950px)';
+  source.srcset = path;
+  const image = make('img');
+  image.alt = '';
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  image.fetchPriority = 'low';
+  image.addEventListener('error', () => picture.remove(), { once: true });
+  picture.append(source, image);
+  return picture;
+}
+
 function card(item, featured = false) {
   const article = make('article', featured ? 'dish-card featured-card' : 'dish-card menu-card');
   const media = foodMedia(item);
@@ -445,6 +463,10 @@ function renderMenu(withMotion = false) {
     group.dataset.group = category.id;
     const grid = make('div', 'menu-grid');
     grid.append(...dishes.map((item) => card(item)));
+    if (!textMode && !filter && dishes.length % 3 !== 0) {
+      const photo = categoryPhoto(category);
+      if (photo) grid.append(photo);
+    }
     group.append(make('h3', '', local(category.name)), grid);
     groups.push(group);
   }

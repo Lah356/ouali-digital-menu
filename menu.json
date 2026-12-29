@@ -8,7 +8,8 @@
         "fr": "Tacos",
         "ar": "تاكو",
         "en": "Tacos"
-      }
+      },
+      "image": "assets/food/categories/tacos.webp"
     },
     {
       "id": "burgers",
@@ -17,7 +18,8 @@
         "fr": "Burgers",
         "ar": "برغر",
         "en": "Burgers"
-      }
+      },
+      "image": "assets/food/categories/burgers.webp"
     },
     {
       "id": "pizzas",
@@ -26,7 +28,8 @@
         "fr": "Pizzas",
         "ar": "بيتزا",
         "en": "Pizzas"
-      }
+      },
+      "image": "assets/food/categories/pizzas.webp"
     },
     {
       "id": "paninis",
@@ -35,7 +38,8 @@
         "fr": "Paninis",
         "ar": "بانيني",
         "en": "Paninis"
-      }
+      },
+      "image": "assets/food/categories/paninis.webp"
     },
     {
       "id": "sandwichs",
@@ -44,7 +48,8 @@
         "fr": "Sandwichs",
         "ar": "ساندويتشات",
         "en": "Sandwiches"
-      }
+      },
+      "image": "assets/food/categories/sandwichs.webp"
     },
     {
       "id": "shawarma",
@@ -53,7 +58,8 @@
         "fr": "Shawarma",
         "ar": "شاورما",
         "en": "Shawarma"
-      }
+      },
+      "image": "assets/food/categories/shawarma.webp"
     },
     {
       "id": "formules",
@@ -62,7 +68,8 @@
         "fr": "Formules",
         "ar": "وجبات كومبو",
         "en": "Combos"
-      }
+      },
+      "image": "assets/food/categories/formules.webp"
     },
     {
       "id": "supplements",
@@ -71,7 +78,8 @@
         "fr": "Suppléments",
         "ar": "إضافات",
         "en": "Extras"
-      }
+      },
+      "image": "assets/food/categories/supplements.webp"
     },
     {
       "id": "boissons",
@@ -80,7 +88,8 @@
         "fr": "Boissons",
         "ar": "مشروبات",
         "en": "Drinks"
-      }
+      },
+      "image": "assets/food/categories/boissons.webp"
     },
     {
       "id": "desserts",
@@ -89,7 +98,8 @@
         "fr": "Desserts",
         "ar": "حلويات",
         "en": "Desserts"
-      }
+      },
+      "image": "assets/food/categories/desserts.webp"
     }
   ],
   "items": [
