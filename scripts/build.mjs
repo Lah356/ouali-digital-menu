@@ -69,7 +69,7 @@ await rm(output, { recursive: true, force: true });
 await mkdir(output, { recursive: true });
 await Promise.all([
   writeFile(new URL('index.html', output), page),
-  ...['assets', 'app.js', 'content.mjs', 'icons.mjs', 'styles.css', 'restaurant.json', 'menu.json', 'translations.json'].map(
+  ...['assets', 'app.js', 'cart.mjs', 'content.mjs', 'icons.mjs', 'styles.css', 'restaurant.json', 'menu.json', 'translations.json'].map(
     (entry) => cp(new URL(entry, project), new URL(entry, output), { recursive: true }),
   ),
 ]);

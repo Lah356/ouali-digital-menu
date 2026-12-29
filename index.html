@@ -47,6 +47,9 @@
             <button type="button" lang="en" dir="ltr" data-language="en" aria-pressed="false">English</button>
           </div>
         </details>
+        <button class="cart-toggle" id="cart-open" type="button" aria-controls="cart-dialog" aria-haspopup="dialog" disabled>
+          <span class="icon" data-icon="cart"></span><span class="cart-toggle-label" data-text="cartTitle">Panier</span><bdi class="cart-count" aria-hidden="true" hidden></bdi>
+        </button>
       </div>
     </div>
   </header>
@@ -95,6 +98,9 @@
       </div>
       <nav class="category-bar" id="category-bar" aria-label="Catégories de la carte" data-label="categories" hidden>
         <div class="category-track" id="category-track"></div>
+        <button class="cart-toggle" id="menu-cart-open" type="button" aria-controls="cart-dialog" aria-haspopup="dialog" hidden>
+          <span class="icon" data-icon="cart"></span><bdi class="cart-count" aria-hidden="true" hidden></bdi>
+        </button>
       </nav>
       <p class="result-count" id="result-count" role="status" aria-atomic="true"></p>
       <div id="menu-items" aria-busy="true"></div>
@@ -118,10 +124,41 @@
     </div>
   </footer>
   <dialog class="dish-dialog" id="dish-dialog" aria-labelledby="dish-title">
-    <button class="icon-button dialog-close" id="dialog-close" type="button" data-label="close" aria-label="Fermer" autofocus>
-      <span class="icon" data-icon="close"></span>
-    </button>
-    <div id="dish-details"></div>
+    <div class="dish-panel">
+      <button class="icon-button dialog-close" id="dialog-close" type="button" data-label="close" aria-label="Fermer" autofocus>
+        <span class="icon" data-icon="close"></span>
+      </button>
+      <div class="dish-content" id="dish-details"></div>
+      <div class="dish-cart-actions" id="dish-cart-actions" hidden></div>
+    </div>
+  </dialog>
+  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title">
+    <div class="cart-panel">
+      <header class="cart-header">
+        <h2 class="detail-title" id="cart-title" data-text="cartTitle">Panier</h2>
+        <button class="icon-button" id="cart-close" type="button" data-label="close" aria-label="Fermer" autofocus>
+          <span class="icon" data-icon="close"></span>
+        </button>
+      </header>
+      <div class="cart-content">
+        <p class="cart-update" id="cart-update" data-text="cartChanged" hidden>Les plats ou options indisponibles ont été retirés du panier.</p>
+        <div class="cart-empty" id="cart-empty">
+          <span class="icon" data-icon="cart"></span>
+          <p data-text="cartEmpty">Votre panier est vide.</p>
+        </div>
+        <ul class="cart-lines" id="cart-lines" hidden></ul>
+      </div>
+      <footer class="cart-footer">
+        <div class="cart-total-row" id="cart-total-row" hidden>
+          <span data-text="cartTotal">Total</span><strong id="cart-total" role="status" aria-atomic="true"></strong>
+        </div>
+        <div id="cart-notes" hidden>
+          <p class="cart-note" data-text="cartNote">Présentez votre sélection au comptoir.</p>
+          <p class="cart-note" data-demo data-text="demoNote">Menu de démonstration · Prix indicatifs</p>
+        </div>
+        <button class="cart-continue" id="cart-continue" type="button" data-text="cartContinue">Continuer à parcourir</button>
+      </footer>
+    </div>
   </dialog>
 </body>
 </html>

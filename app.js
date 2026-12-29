@@ -1,11 +1,14 @@
 import { assetPath, httpsUrl, languageCode, languages, localized, menuMetadata } from './content.mjs';
 import { icon } from './icons.mjs';
+import { cartLimit, cartSelection, decodeCart, encodeCart, extraKey, unitCents } from './cart.mjs';
 
 const byId = (id) => document.getElementById(id);
 const root = document.documentElement;
 const getText = (key) => translations[language]?.[key] ?? translations.fr?.[key] ?? '';
 const local = (value) => localized(value, language, languageCode(restaurant.defaultLanguage));
-const storageKey = 'ouali-digital.menu-language:' + new URL('.', location.href).pathname;
+const storagePath = new URL('.', location.href).pathname;
+const storageKey = 'ouali-digital.menu-language:' + storagePath;
+const cartStorageKey = 'ouali-digital.menu-cart:' + storagePath;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const imageFallback = 'assets/food/placeholder.webp';
 const dialog = byId('dish-dialog');
@@ -18,6 +21,10 @@ const searchClear = byId('search-clear');
 const statusPanel = byId('menu-state');
 const resultCount = byId('result-count');
 const languagePicker = byId('language');
+const cartDialog = byId('cart-dialog');
+const cartList = byId('cart-lines');
+const cartOpen = byId('cart-open');
+const menuCartOpen = byId('menu-cart-open');
 
 let restaurant = {};
 let translations = {};
@@ -29,6 +36,9 @@ let loadState = 'loading';
 let trigger;
 let numberFormat = new Intl.NumberFormat('fr-MA');
 let offerRefresh;
+let cart = [];
+let cartRestoreNotice = false;
+let cartTrigger;
 
 function make(tag, className, value) {
   const node = document.createElement(tag);
@@ -82,6 +92,7 @@ function setLanguage(next) {
     renderCategories();
     renderFeatured();
     renderMenu();
+    renderCart();
   } else if (loadState === 'error') {
     renderError();
   }
@@ -212,8 +223,10 @@ function watchOfferDates() {
     renderMenu();
     if (dialog.open) {
       const item = items.find(({ id }) => id === byId('dish-details').dataset.item);
-      if (item) renderDetails(item);
+      const selection = byId('dish-options') ? formSelection(byId('dish-options'), item) : null;
+      if (item) renderDetails(item, selection);
     }
+    if (cartDialog.open) renderCart();
     watchOfferDates();
   }, Math.min(Math.min(...future) - now + 25, 2_147_483_647));
 }
@@ -243,8 +256,11 @@ function priceLine(entry, from = false, prominent = true) {
 }
 
 function basePrice(item) {
-  const amount = (entry) => activeOffer(entry)?.newPrice ?? entry.price;
-  return item.sizes.reduce((lowest, size) => !lowest || amount(size) < amount(lowest) ? size : lowest, null) ?? item;
+  return item.sizes.reduce((lowest, size) => !lowest || dishAmount(size) < dishAmount(lowest) ? size : lowest, null) ?? item;
+}
+
+function dishAmount(entry) {
+  return activeOffer(entry)?.newPrice ?? entry.price;
 }
 
 function badge(key) {
@@ -416,22 +432,43 @@ function updateCategorySelection() {
   }
 }
 
-function detailList(title, entries, label) {
-  const section = make('section', 'detail-list');
+function detailList(title, entries, label, control) {
+  const section = make(control ? 'fieldset' : 'section', 'detail-list');
   const list = make('dl');
   for (const entry of entries) {
     const row = make('div');
     const price = make('dd');
     price.append(priceLine(entry, false, false));
-    row.append(make('dt', '', label(entry)), price);
+    const name = make('dt');
+    if (control) {
+      const option = make('label', 'detail-option');
+      const input = make('input');
+      input.type = control.type;
+      input.name = control.name;
+      input.value = control.value(entry);
+      input.checked = control.checked(entry);
+      option.append(input, make('span', '', label(entry)));
+      name.append(option);
+    } else {
+      name.textContent = label(entry);
+    }
+    row.append(name, price);
     list.append(row);
   }
-  section.append(make('h3', '', title), list);
+  section.append(make(control ? 'legend' : 'h3', '', title), list);
   return section;
 }
 
-function renderDetails(item) {
+function formSelection(form, item) {
+  const fields = new FormData(form);
+  return cartSelection(item, fields.get('size'), fields.getAll('extra'));
+}
+
+function renderDetails(item, selection) {
   const container = byId('dish-details');
+  const actions = byId('dish-cart-actions');
+  actions.replaceChildren();
+  actions.hidden = !available(item);
   container.dataset.item = item.id;
   const body = make('div', 'detail-body');
   const tags = make('div', 'detail-tags');
@@ -440,10 +477,128 @@ function renderDetails(item) {
   const title = make('h2', 'detail-title', local(item.name));
   title.id = 'dish-title';
   body.append(tags, title, make('p', 'detail-description', local(item.description)), priceLine(basePrice(item), item.sizes.length > 0));
-  if (item.sizes.length) body.append(detailList(getText('sizes'), item.sizes, ({ label }) => label));
-  if (item.extras.length) body.append(detailList(getText('extras'), item.extras, ({ name }) => local(name)));
+  const canAdd = available(item);
+  const options = canAdd ? make('form', 'dish-options') : body;
+  if (item.sizes.length) {
+    const defaultSize = selection?.size ?? basePrice(item);
+    const sizes = canAdd && { type: 'radio', name: 'size', value: ({ label }) => label, checked: (size) => size === defaultSize };
+    options.append(detailList(getText('sizes'), item.sizes, ({ label }) => label, sizes));
+  }
+  if (item.extras.length) {
+    const extras = canAdd && { type: 'checkbox', name: 'extra', value: extraKey, checked: (extra) => selection?.extras.includes(extra) ?? false };
+    options.append(detailList(getText('extras'), item.extras, ({ name }) => local(name), extras));
+  }
+  if (canAdd) {
+    options.id = 'dish-options';
+    const add = make('button', 'primary-button dish-add');
+    add.type = 'submit';
+    add.setAttribute('form', options.id);
+    const price = make('span', 'dish-add-price');
+    add.append(glyph('cart'), make('span', 'dish-add-label', getText('cartAdd')), price);
+    const updatePrice = () => {
+      const line = formSelection(options, item);
+      if (line) price.replaceChildren(money(unitCents(line, dishAmount) / 100));
+    };
+    options.addEventListener('change', updatePrice);
+    options.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const line = formSelection(options, item);
+      if (!line) return;
+      const existing = cart.find(({ key }) => key === line.key);
+      if (!existing) cart.push(line);
+      else existing.quantity = Math.min(cartLimit, existing.quantity + 1);
+      storeCart();
+      dialog.close();
+      openCart(trigger);
+    });
+    updatePrice();
+    body.append(options);
+    actions.append(add);
+  }
   if (restaurant.demo !== false) body.append(make('p', 'detail-demo', getText('demoDetails')));
   container.replaceChildren(foodMedia(item, true), body);
+}
+
+function storeCart() {
+  try {
+    if (cart.length) localStorage.setItem(cartStorageKey, encodeCart(cart));
+    else localStorage.removeItem(cartStorageKey);
+  } catch {
+    // The selection is still available in memory when storage is disabled.
+  }
+}
+
+function restoreCart(value) {
+  const restored = decodeCart(items, value);
+  cart = restored.lines;
+  cartRestoreNotice = restored.removed;
+  if (restored.removed) storeCart();
+}
+
+function cartAction(action, item, symbol, disabled = false) {
+  const button = make('button', 'icon-button cart-action');
+  button.type = 'button';
+  button.dataset.cartAction = action;
+  button.disabled = disabled;
+  button.setAttribute('aria-label', getText('cart' + action).replace('{name}', () => local(item.name)));
+  button.append(glyph(symbol));
+  return button;
+}
+
+function renderCart() {
+  const count = cart.reduce((sum, line) => sum + line.quantity, 0);
+  const label = count ? getText(count === 1 ? 'cartCountOne' : 'cartCountMany').replace('{count}', numberFormat.format(count)) : getText('cartTitle');
+  cartOpen.disabled = false;
+  menuCartOpen.hidden = !count;
+  for (const button of [cartOpen, menuCartOpen]) {
+    button.setAttribute('aria-label', label);
+    const badge = button.querySelector('.cart-count');
+    badge.hidden = !count;
+    badge.textContent = count > 99 ? '99+' : numberFormat.format(count);
+  }
+
+  byId('cart-update').hidden = !cartRestoreNotice;
+  byId('cart-empty').hidden = !!count;
+  byId('cart-total-row').hidden = !count;
+  byId('cart-notes').hidden = !count;
+  cartList.hidden = !count;
+  let total = 0;
+  cartList.replaceChildren(...cart.map((line, index) => {
+    const { item, size, extras, quantity } = line;
+    const li = make('li', 'cart-line');
+    li.dataset.cartLine = index;
+    const description = make('div', 'cart-line-info');
+    description.append(make('h3', 'cart-line-name', local(item.name)));
+    if (size || extras.length) {
+      const choices = make('p', 'cart-line-options');
+      if (size) choices.append(make('bdi', '', size.label));
+      if (size && extras.length) choices.append(' · ');
+      choices.append(extras.map(({ name }) => local(name)).join(', '));
+      description.append(choices);
+    }
+    const actions = make('div', 'cart-line-actions');
+    const quantityControl = make('div', 'cart-quantity');
+    quantityControl.append(
+      cartAction('Decrease', item, 'minus', quantity === 1),
+      make('bdi', '', numberFormat.format(quantity)),
+      cartAction('Increase', item, 'plus', quantity === cartLimit),
+    );
+    const lineTotal = unitCents(line, dishAmount) * quantity;
+    total += lineTotal;
+    actions.append(quantityControl, money(lineTotal / 100), cartAction('Remove', item, 'trash'));
+    description.append(actions);
+    li.append(foodMedia(item), description);
+    return li;
+  }));
+  byId('cart-total').replaceChildren(money(total / 100, true));
+}
+
+function openCart(source) {
+  cartTrigger = source;
+  renderCart();
+  cartDialog.showModal();
+  cartDialog.querySelector('.cart-content').scrollTop = 0;
+  animate(cartDialog, { y: 9, opacity: .9 });
 }
 
 async function getJSON(path) {
@@ -507,6 +662,11 @@ async function initialize() {
   try {
     if (!validBranding || !validTranslations || menu.status !== 'fulfilled') throw new Error('Incomplete menu data');
     ({ categories, items } = validateMenu(menu.value));
+    try {
+      restoreCart(localStorage.getItem(cartStorageKey));
+    } catch {
+      // The menu can still load with an empty cart when storage is blocked.
+    }
     loadState = 'ready';
     byId('search-box').hidden = !items.length;
     watchOfferDates();
@@ -586,23 +746,63 @@ function openDish(event) {
   trigger = button;
   renderDetails(item);
   dialog.showModal();
-  dialog.scrollTop = 0;
+  byId('dish-details').scrollTop = 0;
   animate(dialog, { y: 9, opacity: .9 });
 }
 
 featuredItems.addEventListener('click', openDish);
 menuItems.addEventListener('click', openDish);
 byId('dialog-close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', (event) => {
-  if (event.target !== dialog) return;
-  const { left, right, top, bottom } = dialog.getBoundingClientRect();
-  if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) dialog.close();
-});
+for (const modal of [dialog, cartDialog]) {
+  modal.addEventListener('click', (event) => {
+    if (event.target !== modal) return;
+    const { left, right, top, bottom } = modal.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) modal.close();
+  });
+}
 dialog.addEventListener('close', () => {
+  if (cartDialog.open) return;
   const target = trigger?.isConnected
     ? trigger
     : document.querySelector('[data-dish="' + trigger?.dataset.dish + '"]') ?? search;
   target.focus({ preventScroll: true });
+});
+
+for (const button of [cartOpen, menuCartOpen]) {
+  button.addEventListener('click', () => openCart(button));
+}
+for (const id of ['cart-close', 'cart-continue']) {
+  byId(id).addEventListener('click', () => cartDialog.close());
+}
+cartDialog.addEventListener('close', () => {
+  const target = cartTrigger?.isConnected && !cartTrigger.hidden
+    ? cartTrigger
+    : track.querySelector('[aria-pressed="true"]') ?? cartOpen;
+  target.focus({ preventScroll: true });
+});
+cartList.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-cart-action]');
+  if (!button) return;
+  const index = Number(button.closest('[data-cart-line]').dataset.cartLine);
+  const line = cart[index];
+  const action = button.dataset.cartAction;
+  if (!line) return;
+
+  if (action === 'Remove') cart.splice(index, 1);
+  else if (action === 'Increase' && line.quantity < cartLimit) line.quantity++;
+  else if (action === 'Decrease' && line.quantity > 1) line.quantity--;
+
+  storeCart();
+  renderCart();
+  const row = cartList.children[Math.min(index, cart.length - 1)];
+  const selector = '[data-cart-action="' + action + '"]:enabled';
+  const next = row?.querySelector(selector) ?? row?.querySelector('button:enabled') ?? byId('cart-continue');
+  next.focus({ preventScroll: true });
+});
+window.addEventListener('storage', (event) => {
+  if (event.key !== cartStorageKey || loadState !== 'ready') return;
+  restoreCart(event.newValue);
+  renderCart();
 });
 
 initialize();
