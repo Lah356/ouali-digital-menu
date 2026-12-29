@@ -1,6 +1,6 @@
 @font-face {
-  font-family: "Noto Sans Arabic";
-  src: url("assets/fonts/noto-sans-arabic-arabic-wght-normal.woff2") format("woff2");
+  font-family: "Alexandria";
+  src: url("assets/fonts/alexandria-arabic-wght-normal.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -16,7 +16,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; padding: 20px 12px; color: var(--ink); background: var(--paper); font: 400 1rem/1.4 system-ui, sans-serif; text-align: center; }
 h1, p { margin: 0; }
-:lang(ar) { font-family: "Noto Sans Arabic", system-ui, sans-serif; }
+:lang(ar) { font-family: "Alexandria", system-ui, sans-serif; }
 .print-card { width: min(100%, 100mm); margin: 0 auto; overflow: hidden; border: 1px solid var(--ink); border-radius: 12px; background: var(--paper); }
 .print-brand { padding: 14px 10px 11px; border-block-start: 6px solid var(--red); border-block-end: 2px solid var(--pink); }
 .print-logo { display: block; width: auto; max-width: 65mm; height: auto; max-height: 22mm; object-fit: contain; margin: 0 auto 8px; }

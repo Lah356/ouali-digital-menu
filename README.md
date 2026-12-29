@@ -85,4 +85,4 @@ python3 -m http.server 3000 --directory dist
 
 ## الأصول المحلية
 
-توجد تراخيص خطوط Barlow Condensed وDM Sans وNoto Sans Arabic في `assets/fonts/`. تتضمن نسخة GSAP المحلية بيان ترخيصها. يستخدم تجهيز رمز QR مكتبة `qrcode-generator` بترخيص MIT ضمن `scripts/vendor/`. تُحمّل الصفحة أصولها من استضافتها نفسها.
+تستخدم العربية خط Changa للعناوين وخط Alexandria للنصوص. توجد تراخيص هذه الخطوط وخطَّي Barlow Condensed وDM Sans في `assets/fonts/`. تتضمن نسخة GSAP المحلية بيان ترخيصها. يستخدم تجهيز رمز QR مكتبة `qrcode-generator` بترخيص MIT ضمن `scripts/vendor/`. تُحمّل الصفحة أصولها من استضافتها نفسها.

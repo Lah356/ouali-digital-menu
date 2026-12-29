@@ -11,9 +11,16 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "Noto Sans Arabic";
-  src: url("assets/fonts/noto-sans-arabic-arabic-wght-normal.woff2") format("woff2");
+  font-family: "Alexandria";
+  src: url("assets/fonts/alexandria-arabic-wght-normal.woff2") format("woff2");
   font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Changa";
+  src: url("assets/fonts/changa-arabic-800-normal.woff2") format("woff2");
+  font-weight: 800;
   font-display: swap;
   unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
 }
@@ -32,6 +39,7 @@
   --price: #B3131C;
   --available-ink: #225932;
   --available-bg: #EDF6E4;
+  --arabic-body-font: "Alexandria", "DM Sans", system-ui, sans-serif;
   --body-font: "DM Sans", system-ui, sans-serif;
   --display-font: "Barlow Condensed", "DM Sans", sans-serif;
   --gutter: 16px;
@@ -41,8 +49,8 @@
   scroll-behavior: smooth;
 }
 :root:lang(ar) {
-  --body-font: "Noto Sans Arabic", "DM Sans", system-ui, sans-serif;
-  --display-font: var(--body-font);
+  --body-font: var(--arabic-body-font);
+  --display-font: "Changa", var(--body-font);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -81,7 +89,7 @@ img { display: block; max-width: 100%; }
 .brand img { inline-size: 40px; block-size: 40px; object-fit: contain; flex: 0 0 auto; }
 .brand-type { min-inline-size: 0; display: grid; gap: 4px; line-height: 1; }
 .brand-type bdi:first-child { font-family: var(--display-font); font-size: 1.74rem; font-weight: 800; overflow-wrap: anywhere; }
-.brand-type [data-brand-tagline] { color: var(--muted); font-size: .73rem; font-weight: 750; }
+.brand-type [data-brand-tagline] { color: var(--muted); font: 750 .73rem/1 "Changa", var(--body-font); }
 .site-header [data-brand-tagline] { color: var(--pink); }
 .header-nav { display: none; }
 .header-actions { display: flex; align-items: center; gap: 12px; }
@@ -118,7 +126,7 @@ img { display: block; max-width: 100%; }
   box-shadow: 0 10px 22px color-mix(in srgb, var(--ink) 14%, transparent);
 }
 .language-options button { display: block; border: 0; border-radius: 8px; background: transparent; width: 100%; min-height: 44px; text-align: start; padding: 4px 11px; font-size: .85rem; font-weight: 650; }
-.language-options button:lang(ar) { font-family: "Noto Sans Arabic", sans-serif; }
+.language-options button:lang(ar) { font-family: var(--arabic-body-font); }
 .language-options button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .cart-toggle {
   position: relative;
@@ -201,7 +209,7 @@ img { display: block; max-width: 100%; }
 .share-button > span:not(.icon) { display: none; }
 .share-status { position: absolute; inset-block-end: calc(100% + 4px); inset-inline-start: 0; padding: 1px 8px; border-radius: 5px; background: var(--surface); color: var(--ink); font-size: .75rem; font-weight: 750; }
 .share-status:empty { display: none; }
-:lang(ar) .hero-title { font-size: clamp(1.65rem, 8.2vw, 3rem); line-height: 1.16; letter-spacing: normal; }
+:lang(ar) .hero-title { font-size: clamp(1.85rem, 8.9vw, 3rem); line-height: 1.18; letter-spacing: normal; }
 :lang(ar) .hero-eyebrow, :lang(ar) .demo-badge { letter-spacing: normal; }
 
 .location-strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; margin-block-start: 4px; border-block-end: 1px solid var(--line); }
@@ -242,6 +250,7 @@ img { display: block; max-width: 100%; }
 .card-body { display: flex; flex: 1; flex-direction: column; min-inline-size: 0; padding: 13px; }
 .card-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; }
 .card-title { font-size: 1.1rem; font-weight: 850; line-height: 1.25; letter-spacing: -.02em; overflow-wrap: anywhere; }
+:lang(ar) .card-title { font: 800 1.22rem/1.25 var(--display-font); letter-spacing: normal; }
 .card-description { margin-block-start: 5px; font-size: .82rem; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
 .card-sizes { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; margin: 8px 0 0; list-style: none; font-size: .73rem; }
 .card-sizes li { display: inline-flex; align-items: baseline; gap: 5px; max-inline-size: 100%; padding: 2px 5px; border: 1px solid var(--line); border-radius: 5px; background: var(--background); }
@@ -463,7 +472,7 @@ html:has(dialog[open]) { overflow: hidden; }
   .hero-content { width: 58%; padding-block: 29px; padding-inline: clamp(28px, 4.1vw, 58px) 0; }
   .hero-eyebrow { font-size: .72rem; }
   .hero-title { font-size: clamp(3.2rem, 6.2vw, 5.75rem); margin-block-start: 16px; }
-  :lang(ar) .hero-title { font-size: clamp(2.4rem, 5vw, 4.35rem); }
+  :lang(ar) .hero-title { font-size: clamp(2.4rem, 5.25vw, 4.6rem); }
   .hero-actions { margin-block-start: 24px; gap: 9px; }
   .primary-button { min-height: 46px; padding-inline: 14px; gap: 12px; }
   .share-button { min-height: 46px; padding-inline: 12px; }
