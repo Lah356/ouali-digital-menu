@@ -352,12 +352,29 @@ function card(item, featured = false) {
   const media = foodMedia(item);
   const badges = make('div', 'card-badges');
   if (!featured && item.bestSeller === true) badges.append(badge('best'));
-  if (!available(item)) badges.append(badge('unavailable'));
   const body = make('div', 'card-body');
   if (badges.childElementCount) (media ?? body).append(badges);
-  const bottom = make('div', 'card-bottom');
+  const heading = make('div', 'card-heading');
+  heading.append(make(featured ? 'h3' : 'h4', 'card-title', local(item.name)));
+  if (!available(item)) heading.append(badge('unavailable'));
+  body.append(heading, make('p', 'card-description', local(item.description)));
   const hasSizes = item.sizes.length > 0;
+  if (hasSizes) {
+    const sizes = make('ul', 'card-sizes');
+    sizes.setAttribute('aria-label', getText('sizes'));
+    for (const size of item.sizes) {
+      const row = make('li');
+      row.append(make('bdi', 'size-label', size.label), priceLine(size, false, false));
+      sizes.append(row);
+    }
+    body.append(sizes);
+  }
+  if (item.extras.length) {
+    body.append(make('p', 'card-extras-hint', getText('extrasAvailable')));
+  }
+  const bottom = make('div', 'card-bottom');
   bottom.append(priceLine(basePrice(item), hasSizes));
+  body.append(bottom);
 
   const button = make('button', 'card-trigger');
   button.type = 'button';
@@ -368,33 +385,6 @@ function card(item, featured = false) {
   arrow.append(glyph('arrow'));
   arrow.setAttribute('aria-hidden', 'true');
   button.append(arrow);
-  body.append(make(featured ? 'h3' : 'h4', 'card-title', local(item.name)), make('p', 'card-description', local(item.description)));
-  if (hasSizes) {
-    const sizes = make('ul', 'card-sizes');
-    sizes.setAttribute('aria-label', getText('sizes'));
-    for (const size of item.sizes) {
-      const row = make('li');
-      row.append(make('bdi', '', size.label), priceLine(size, false, false));
-      sizes.append(row);
-    }
-    body.append(sizes);
-  }
-  if (item.extras.length) {
-    const extras = make('ul', 'card-extras');
-    extras.setAttribute('aria-label', getText('extras'));
-    for (const extra of item.extras) {
-      const row = make('li');
-      row.append('+ ', make('span', '', local(extra.name)), ' ', money(extra.price));
-      extras.append(row);
-    }
-    body.append(extras);
-  }
-  if (available(item)) {
-    const status = make('span', 'card-meta');
-    status.append(make('span', 'status-dot'), getText('available'));
-    bottom.append(status);
-  }
-  body.append(bottom);
   if (media) article.append(media);
   article.append(body, button);
   return article;
@@ -478,7 +468,7 @@ function renderMenu(withMotion = false) {
   } else if (!items.length) {
     statusPanel.replaceChildren(make('p', '', getText('noDishes')));
   }
-  if (withMotion && groups.length) animate(groups, { y: 6, opacity: .83 });
+  if (withMotion && groups.length) animate(groups.map((group) => group.lastElementChild), { y: 6, opacity: .83 });
   scheduleCategoryUpdate();
 }
 
@@ -873,12 +863,20 @@ document.addEventListener('keydown', (event) => {
 
 track.addEventListener('click', (event) => {
   const button = event.target.closest('[data-category]');
-  if (!button || button.dataset.category === selected) return;
-  const pinned = categoryBar.getBoundingClientRect().top <= 1;
-  selected = button.dataset.category;
-  updateCategorySelection();
-  renderMenu(true);
-  if (pinned) (menuItems.firstElementChild ?? statusPanel).scrollIntoView({ block: 'start' });
+  if (!button) return;
+  if (button.dataset.category !== selected) {
+    selected = button.dataset.category;
+    updateCategorySelection();
+    renderMenu(true);
+  }
+
+  const target = menuItems.firstElementChild ?? statusPanel;
+  const targetTop = target.getBoundingClientRect().top;
+  const barHeight = categoryBar.getBoundingClientRect().height;
+  window.scrollTo({
+    top: window.scrollY + targetTop - barHeight - 12,
+    behavior: reducedMotion.matches ? 'instant' : 'smooth',
+  });
 });
 
 search.addEventListener('input', () => renderMenu());
