@@ -30,12 +30,14 @@ export function httpsUrl(value) {
 export function menuMetadata(restaurant, translations, language) {
   const siteUrl = httpsUrl(restaurant.siteUrl);
   const shareImage = assetPath(restaurant.shareImage) || assetPath(restaurant.heroImage?.src);
-  const theme = restaurant.colors?.background;
+  const theme = restaurant.colors?.hero;
+  const name = localized(restaurant.wordmark, language) || restaurant.name;
   return {
-    title: [restaurant.name, localized(translations?.[language]?.pageTitle, language)].filter(Boolean).join(' | '),
+    name,
+    title: [name, translations?.[language]?.pageTitle].filter(Boolean).join(' | '),
     description: localized(restaurant.seo?.description, language, languageCode(restaurant.defaultLanguage)),
     robots: restaurant.demo === false ? 'index, follow' : 'noindex, follow',
-    theme: /^#[\da-f]{6}$/i.test(theme) ? theme : '#f8f8f3',
+    theme: /^#[\da-f]{6}$/i.test(theme) ? theme : '#151515',
     image: siteUrl && shareImage ? new URL(shareImage, siteUrl).href : shareImage,
     imageAlt: localized(restaurant.heroImage?.alt, language),
     siteUrl,

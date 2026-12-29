@@ -1,59 +1,75 @@
 {
-  "name": "Smash Club",
-  "wordmark": "SMASH CLUB.",
-  "tagline": "STREET FOOD",
+  "name": "Food El Benna",
+  "wordmark": {
+    "fr": "Food El Benna",
+    "ar": "سناك البنة",
+    "en": "Food El Benna"
+  },
+  "tagline": {
+    "fr": "سناك البنة",
+    "ar": "Food El Benna",
+    "en": "سناك البنة"
+  },
   "defaultLanguage": "fr",
   "currency": "MAD",
   "demo": true,
   "siteUrl": "",
-  "logo": "assets/logo.png",
+  "logo": "",
   "heroImage": {
     "src": "assets/food/hero.webp",
     "small": "assets/food/hero-mobile.webp",
-    "position": "center center",
+    "position": "59% center",
     "alt": {
-      "fr": "Double smash burger au cheddar, pickles et pain brioché",
-      "ar": "سماش برغر مزدوج بالشيدر والمخلل وخبز البريوش",
-      "en": "Double smash burger with cheddar, pickles and a brioche bun"
+      "fr": "Photo illustrative d’un burger et de frites",
+      "ar": "صورة توضيحية لبرغر وبطاطس مقلية",
+      "en": "Illustrative photo of a burger and fries"
     }
   },
   "shareImage": "assets/food/social.webp",
   "colors": {
-    "accent": "#c3f878",
-    "onAccent": "#10251e",
-    "hero": "#112a22",
-    "onHero": "#fffdf3",
-    "ink": "#182920",
-    "muted": "#536257",
-    "background": "#f8f8f3",
-    "surface": "#ffffff",
-    "line": "#e2e6db",
-    "price": "#1b643d"
+    "accent": "#D71920",
+    "onAccent": "#FAF7F0",
+    "hero": "#151515",
+    "onHero": "#FAF7F0",
+    "pink": "#E87494",
+    "ink": "#151515",
+    "muted": "#675A58",
+    "background": "#FAF7F0",
+    "surface": "#FFFFFF",
+    "line": "#E7DFD8",
+    "price": "#B3131C"
   },
   "hero": {
-    "eyebrow": { "fr": "STREET FOOD, FAIT MINUTE", "ar": "وجبات شارع تُحضّر عند الطلب", "en": "STREET FOOD, FRESH OFF THE GRILL" },
-    "title": {
-      "fr": ["LE GOÛT", "EN GRAND."],
-      "ar": ["نكهة كبيرة", "في كل لقمة."],
-      "en": ["BIG BITES.", "BOLD FLAVOUR."]
+    "eyebrow": {
+      "fr": "Pizzas · Sandwichs · Tacos",
+      "ar": "بيتزا · ساندويتشات · تاكو",
+      "en": "Pizza · Sandwiches · Tacos"
     },
-    "description": {
-      "fr": "Burgers smashés, tacos généreux et frites bien dorées.",
-      "ar": "سماش برغر وتاكو غنيّ بالحشوة وبطاطس مقرمشة.",
-      "en": "Smashed burgers, generously filled tacos and golden fries."
+    "title": {
+      "fr": [
+        "Le goût qui fait",
+        "la différence."
+      ],
+      "ar": [
+        "المذاق الذي",
+        "يصنع الفرق."
+      ],
+      "en": [
+        "The taste that",
+        "makes a difference."
+      ]
     }
   },
-  "hours": {
-    "fr": "Tous les jours · 12h00 – 23h00",
-    "ar": "يومياً · من 12:00 إلى 23:00",
-    "en": "Every day · 12:00–23:00"
-  },
+  "hours": "",
   "seo": {
     "description": {
-      "fr": "Découvrez la carte de démonstration de Smash Club, un snack de street food. Burgers, tacos, pizzas et plus, avec prix indicatifs en dirhams marocains.",
-      "ar": "تصفّح القائمة التجريبية لسماش كلوب، من البرغر والتاكو إلى البيتزا والمشروبات، مع أسعار إرشادية بالدرهم المغربي.",
-      "en": "Browse the Smash Club street-food demo menu for burgers, tacos, pizza and more, with sample prices in Moroccan dirhams."
+      "fr": "Découvrez l’aperçu de la carte de Food El Benna, à Tameklat, Taroudant. Photos illustratives et prix de démonstration.",
+      "ar": "تصفّح معاينة قائمة سناك البنة في تامكلت، تارودانت. الصور توضيحية والأسعار تجريبية.",
+      "en": "Preview the Food El Benna menu in Tameklat, Taroudant. Illustrative photos and sample prices."
     }
   },
-  "creditUrl": "https://oualidigital.com/"
+  "creditUrl": "https://ouali-digital.netlify.app",
+  "address": "F499+9Q2 Tameklat, Taroudant",
+  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=F499%2B9Q2%20Tameklat%2C%20Taroudant",
+  "reviewUrl": ""
 }

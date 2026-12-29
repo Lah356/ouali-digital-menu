@@ -9,6 +9,8 @@ const local = (value) => localized(value, language, languageCode(restaurant.defa
 const storagePath = new URL('.', location.href).pathname;
 const storageKey = 'ouali-digital.menu-language:' + storagePath;
 const cartStorageKey = 'ouali-digital.menu-cart:' + storagePath;
+const viewStorageKey = 'ouali-digital.menu-view:' + storagePath;
+const availableStorageKey = 'ouali-digital.menu-available:' + storagePath;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const imageFallback = 'assets/food/placeholder.webp';
 const dialog = byId('dish-dialog');
@@ -25,6 +27,9 @@ const cartDialog = byId('cart-dialog');
 const cartList = byId('cart-lines');
 const cartOpen = byId('cart-open');
 const menuCartOpen = byId('menu-cart-open');
+const textToggle = byId('text-mode');
+const availableToggle = byId('available-only');
+const shareDialog = byId('share-dialog');
 
 let restaurant = {};
 let translations = {};
@@ -39,6 +44,20 @@ let offerRefresh;
 let cart = [];
 let cartRestoreNotice = false;
 let cartTrigger;
+let categoryFrame = 0;
+let motionRequested = false;
+const requestedView = new URLSearchParams(location.search).get('view');
+let textMode = requestedView === 'text' || (requestedView !== 'photos' && readPreference(viewStorageKey) === 'text');
+let hideUnavailable = readPreference(availableStorageKey) === 'yes';
+root.classList.toggle('text-view', textMode);
+
+function readPreference(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function savePreference(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* The setting still applies to this page. */ }
+}
 
 function make(tag, className, value) {
   const node = document.createElement(tag);
@@ -54,9 +73,23 @@ function glyph(name) {
 }
 
 function animate(target, from, duration = .26, stagger = 0) {
-  if (!reducedMotion.matches && window.gsap && target) {
+  if (!textMode && !reducedMotion.matches && window.gsap && target) {
     gsap.from(target, { ...from, duration, stagger, ease: 'power2.out', clearProps: 'opacity,transform', overwrite: 'auto' });
   }
+}
+
+function loadMotion() {
+  if (motionRequested || textMode || reducedMotion.matches) return;
+  motionRequested = true;
+  const start = performance.now();
+  const script = make('script');
+  script.src = 'assets/vendor/gsap.min.js';
+  script.addEventListener('load', () => {
+    if (performance.now() - start < 600 && !window.scrollY) {
+      animate(document.querySelector('.hero-content').children, { y: 6, opacity: .9 }, .28, .035);
+    }
+  }, { once: true });
+  document.head.append(script);
 }
 
 function loadLanguage() {
@@ -87,6 +120,7 @@ function setLanguage(next) {
     if (value) node.setAttribute('aria-label', value);
   });
   if (getText('searchPlaceholder')) search.placeholder = getText('searchPlaceholder');
+  byId('share-status').textContent = '';
   renderBrand();
   if (loadState === 'ready') {
     renderCategories();
@@ -117,14 +151,15 @@ function renderBrand() {
 
   const logo = assetPath(restaurant.logo);
   for (const image of document.querySelectorAll('[data-brand-logo]')) {
-    image.hidden = !logo;
-    if (logo && image.getAttribute('src') !== logo) image.src = logo;
+    image.hidden = !logo || textMode;
+    if (!image.hidden && image.getAttribute('src') !== logo) image.src = logo;
+    if (image.hidden) image.removeAttribute('src');
   }
-  if (logo) document.querySelector('link[rel="icon"]').href = logo;
+  document.querySelector('link[rel="icon"]').href = !textMode && logo ? logo : 'assets/icon-empty.png';
   for (const [key, property] of Object.entries({
     accent: '--accent', onAccent: '--on-accent', hero: '--hero', onHero: '--on-hero',
     ink: '--ink', muted: '--muted', background: '--background', surface: '--surface',
-    line: '--line', price: '--price',
+    line: '--line', price: '--price', pink: '--pink',
   })) {
     const color = restaurant.colors?.[key];
     if (/^#[\da-f]{6}$/i.test(color)) root.style.setProperty(property, color);
@@ -133,29 +168,21 @@ function renderBrand() {
   const title = local(restaurant.hero?.title);
   const titleParts = Array.isArray(title) ? title : [title];
   if (titleParts[0]) {
-    byId('hero-title').replaceChildren(...titleParts.filter(Boolean).map((line) => make('span', '', line)));
+    byId('hero-title').replaceChildren(...titleParts.filter(Boolean).flatMap((line, index) => index ? [' ', make('span', '', line)] : [make('span', '', line)]));
   }
   byId('hero-eyebrow').lastElementChild.textContent = local(restaurant.hero?.eyebrow);
-  byId('hero-description').textContent = local(restaurant.hero?.description);
 
-  const heroMedia = document.querySelector('.hero-media');
-  const heroImage = heroMedia.querySelector('img');
-  const source = heroMedia.querySelector('source');
-  const heroPath = assetPath(restaurant.heroImage?.src);
-  const mobilePath = assetPath(restaurant.heroImage?.small);
-  heroImage.alt = local(restaurant.heroImage?.alt);
-  if (heroPath !== heroMedia.dataset.src || mobilePath !== heroMedia.dataset.small) {
-    heroImage.hidden = !heroPath;
-    heroMedia.dataset.src = heroPath;
-    heroMedia.dataset.small = mobilePath;
-    if (heroPath && heroPath !== heroImage.getAttribute('src')) heroImage.src = heroPath;
-    if (mobilePath && heroPath) source.srcset = mobilePath;
-    else source.removeAttribute('srcset');
+  renderHeroImage();
+  byId('restaurant-address').textContent = local(restaurant.address);
+  byId('location-address').hidden = !byId('restaurant-address').textContent;
+  for (const [id, configured] of [['maps-link', restaurant.mapsUrl], ['review-link', restaurant.reviewUrl]]) {
+    const link = byId(id);
+    const url = httpsUrl(configured);
+    link.hidden = !url;
+    if (url) link.href = url;
+    else link.removeAttribute('href');
   }
-  const position = restaurant.heroImage?.position;
-  if (/^(?:left|center|right|\d{1,3}%)(?: (?:top|center|bottom|\d{1,3}%))?$/.test(position)) {
-    heroMedia.style.setProperty('--hero-position', position);
-  }
+  byId('location-strip').hidden = ['location-address', 'maps-link', 'review-link'].every((id) => byId(id).hidden);
 
   byId('restaurant-hours').textContent = local(restaurant.hours);
   document.querySelector('.footer-hours').hidden = !byId('restaurant-hours').textContent;
@@ -173,7 +200,7 @@ function renderBrand() {
   setMeta('theme-color', meta.theme);
   setMeta('robots', meta.robots);
   setMeta('og:locale', languages[language].social, 'property');
-  setMeta('og:site_name', restaurant.name, 'property');
+  setMeta('og:site_name', meta.name, 'property');
   setMeta('og:title', meta.title, 'property');
   setMeta('og:description', meta.description, 'property');
   setMeta('og:image', meta.image, 'property');
@@ -184,6 +211,30 @@ function renderBrand() {
     canonical.href = meta.siteUrl;
     if (!canonical.isConnected) document.head.append(canonical);
   }
+}
+
+function renderHeroImage() {
+  const heroMedia = document.querySelector('.hero-media');
+  const heroImage = heroMedia.querySelector('img');
+  const source = heroMedia.querySelector('source');
+  const heroPath = textMode ? '' : assetPath(restaurant.heroImage?.src);
+  const mobilePath = heroPath ? assetPath(restaurant.heroImage?.small) : '';
+  heroImage.alt = local(restaurant.heroImage?.alt);
+  if (heroPath !== heroMedia.dataset.src || mobilePath !== heroMedia.dataset.small) {
+    heroMedia.hidden = !heroPath;
+    heroImage.hidden = !heroPath;
+    heroMedia.dataset.src = heroPath;
+    heroMedia.dataset.small = mobilePath;
+    if (mobilePath) source.srcset = mobilePath;
+    else source.removeAttribute('srcset');
+    if (heroPath) heroImage.src = heroPath;
+    else heroImage.removeAttribute('src');
+  }
+  const position = restaurant.heroImage?.position;
+  if (/^(?:left|center|right|\d{1,3}%)(?: (?:top|center|bottom|\d{1,3}%))?$/.test(position)) {
+    heroMedia.style.setProperty('--hero-position', position);
+  }
+
 }
 
 function validPrice(value) {
@@ -271,6 +322,7 @@ function badge(key) {
 }
 
 function foodMedia(item, detail = false) {
+  if (textMode) return null;
   const media = make('div', detail ? 'card-media detail-media' : 'card-media');
   const img = make('img');
   img.alt = '';
@@ -296,14 +348,13 @@ function foodMedia(item, detail = false) {
 }
 
 function card(item, featured = false) {
-  const article = make('article', featured ? 'dish-card' : 'dish-card menu-card');
+  const article = make('article', featured ? 'dish-card featured-card' : 'dish-card menu-card');
   const media = foodMedia(item);
   const badges = make('div', 'card-badges');
-  if (item.bestSeller === true) badges.append(badge('best'));
+  if (!featured && item.bestSeller === true) badges.append(badge('best'));
   if (!available(item)) badges.append(badge('unavailable'));
-  if (badges.childElementCount) media.append(badges);
-
   const body = make('div', 'card-body');
+  if (badges.childElementCount) (media ?? body).append(badges);
   const bottom = make('div', 'card-bottom');
   const hasSizes = item.sizes.length > 0;
   bottom.append(priceLine(basePrice(item), hasSizes));
@@ -344,12 +395,13 @@ function card(item, featured = false) {
     bottom.append(status);
   }
   body.append(bottom);
-  article.append(media, body, button);
+  if (media) article.append(media);
+  article.append(body, button);
   return article;
 }
 
 function renderFeatured() {
-  const featured = items.filter((item) => item.bestSeller === true);
+  const featured = items.filter((item) => item.bestSeller === true && (!hideUnavailable || available(item)));
   const section = byId('best-sellers');
   section.hidden = !featured.length;
   section.removeAttribute('data-loading');
@@ -373,6 +425,8 @@ function renderCategories() {
     categoryButton('all', getText('all'), 'all'),
     ...activeCategories.map(({ id, name, icon: glyphName }) => categoryButton(id, local(name), glyphName)),
   );
+  track.removeAttribute('aria-hidden');
+  categoryBar.setAttribute('aria-busy', 'false');
   categoryBar.hidden = !activeCategories.length;
 }
 
@@ -391,13 +445,14 @@ function renderMenu(withMotion = false) {
   for (const category of categories) {
     if (selected !== 'all' && category.id !== selected) continue;
     const dishes = items.filter((item) => {
-      if (item.category !== category.id) return false;
+      if (item.category !== category.id || (hideUnavailable && !available(item))) return false;
       const words = normalize([local(item.name), local(item.description), local(category.name)].join(' '));
       return tokens.every((token) => words.includes(token));
     });
     if (!dishes.length) continue;
     count += dishes.length;
     const group = make('section', 'menu-group');
+    group.dataset.group = category.id;
     const grid = make('div', 'menu-grid');
     grid.append(...dishes.map((item) => card(item)));
     group.append(make('h3', '', local(category.name)), grid);
@@ -406,7 +461,7 @@ function renderMenu(withMotion = false) {
 
   menuItems.replaceChildren(...groups);
   menuItems.setAttribute('aria-busy', 'false');
-  resultCount.textContent = filter ? getText(count === 1 ? 'resultOne' : 'resultMany').replace('{count}', numberFormat.format(count)) : '';
+  resultCount.textContent = filter || hideUnavailable ? getText(count === 1 ? 'resultOne' : 'resultMany').replace('{count}', numberFormat.format(count)) : '';
   searchClear.hidden = !search.value;
   statusPanel.hidden = count > 0;
   if (!count && items.length) {
@@ -415,8 +470,8 @@ function renderMenu(withMotion = false) {
     reset.addEventListener('click', () => {
       selected = 'all';
       search.value = '';
+      setAvailability(false);
       updateCategorySelection();
-      renderMenu();
       search.focus();
     });
     statusPanel.replaceChildren(make('strong', '', getText('emptyTitle')), make('p', '', getText('emptyText')), reset);
@@ -424,6 +479,43 @@ function renderMenu(withMotion = false) {
     statusPanel.replaceChildren(make('p', '', getText('noDishes')));
   }
   if (withMotion && groups.length) animate(groups, { y: 6, opacity: .83 });
+  scheduleCategoryUpdate();
+}
+
+function scheduleCategoryUpdate() {
+  if (categoryFrame) return;
+  categoryFrame = requestAnimationFrame(() => {
+    categoryFrame = 0;
+    if (categoryBar.hidden || categoryBar.getAttribute('aria-busy') === 'true') return;
+    const bar = categoryBar.getBoundingClientRect();
+    const groups = menuItems.children;
+    let current = selected;
+    if (selected === 'all' && bar.top <= 1) {
+      for (const group of groups) {
+        if (group.getBoundingClientRect().top > bar.bottom + 38) break;
+        current = group.dataset.group;
+      }
+      if (groups.length && window.scrollY + window.innerHeight >= root.scrollHeight - 2) current = groups[groups.length - 1].dataset.group;
+    }
+    const previous = track.querySelector('[aria-current="true"]');
+    if (previous?.dataset.category === current) return;
+    previous?.removeAttribute('aria-current');
+    const button = [...track.children].find((entry) => entry.dataset.category === current);
+    if (!button) return;
+    button.setAttribute('aria-current', 'true');
+    const buttonBox = button.getBoundingClientRect();
+    const trackBox = track.getBoundingClientRect();
+    const left = Math.max(0, buttonBox.right - trackBox.right + 4) + Math.min(0, buttonBox.left - trackBox.left - 4);
+    if (left) track.scrollBy({ left, behavior: 'instant' });
+  });
+}
+
+function setAvailability(value) {
+  hideUnavailable = value;
+  savePreference(availableStorageKey, value ? 'yes' : 'no');
+  availableToggle.setAttribute('aria-pressed', String(value));
+  renderFeatured();
+  renderMenu();
 }
 
 function updateCategorySelection() {
@@ -516,7 +608,8 @@ function renderDetails(item, selection) {
     actions.append(add);
   }
   if (restaurant.demo !== false) body.append(make('p', 'detail-demo', getText('demoDetails')));
-  container.replaceChildren(foodMedia(item, true), body);
+  const media = foodMedia(item, true);
+  container.replaceChildren(...(media ? [media, body] : [body]));
 }
 
 function storeCart() {
@@ -587,7 +680,9 @@ function renderCart() {
     total += lineTotal;
     actions.append(quantityControl, money(lineTotal / 100), cartAction('Remove', item, 'trash'));
     description.append(actions);
-    li.append(foodMedia(item), description);
+    const media = foodMedia(item);
+    if (media) li.append(media);
+    li.append(description);
     return li;
   }));
   byId('cart-total').replaceChildren(money(total / 100, true));
@@ -635,6 +730,7 @@ function validateMenu(data) {
 function renderError() {
   byId('best-sellers').hidden = true;
   byId('nav-featured').hidden = true;
+  for (const id of ['search-box', 'menu-tools', 'category-bar']) byId(id).hidden = true;
   menuItems.setAttribute('aria-busy', 'false');
   statusPanel.hidden = false;
   const retry = make('button', '', getText('retry') || 'Réessayer');
@@ -658,6 +754,7 @@ async function initialize() {
   const validBranding = branding.status === 'fulfilled' && typeof branding.value?.name === 'string';
   const validTranslations = copy.status === 'fulfilled' && copy.value?.fr && copy.value?.ar && copy.value?.en;
   if (validBranding) restaurant = branding.value;
+  if (menu.status === 'fulfilled' && menu.value?.status === 'demo') restaurant = { ...restaurant, demo: true };
   if (validTranslations) translations = copy.value;
   try {
     if (!validBranding || !validTranslations || menu.status !== 'fulfilled') throw new Error('Incomplete menu data');
@@ -669,6 +766,10 @@ async function initialize() {
     }
     loadState = 'ready';
     byId('search-box').hidden = !items.length;
+    search.disabled = !items.length;
+    byId('menu-tools').hidden = false;
+    textToggle.disabled = false;
+    availableToggle.disabled = false;
     watchOfferDates();
   } catch {
     loadState = 'error';
@@ -696,7 +797,56 @@ function heroFallback() {
   }
 }
 heroPhoto.addEventListener('error', heroFallback);
-if (heroPhoto.complete && !heroPhoto.naturalWidth) heroFallback();
+textToggle.setAttribute('aria-pressed', String(textMode));
+availableToggle.setAttribute('aria-pressed', String(hideUnavailable));
+byId('share-open').hidden = false;
+
+textToggle.addEventListener('click', () => {
+  textMode = !textMode;
+  textToggle.setAttribute('aria-pressed', String(textMode));
+  root.classList.toggle('text-view', textMode);
+  savePreference(viewStorageKey, textMode ? 'text' : 'photos');
+  const url = new URL(location.href);
+  if (textMode) url.searchParams.set('view', 'text');
+  else url.searchParams.delete('view');
+  history.replaceState(history.state, '', url);
+  renderBrand();
+  renderFeatured();
+  renderMenu();
+  renderCart();
+  loadMotion();
+});
+availableToggle.addEventListener('click', () => setAvailability(!hideUnavailable));
+window.addEventListener('scroll', scheduleCategoryUpdate, { passive: true });
+window.addEventListener('resize', scheduleCategoryUpdate);
+
+byId('share-open').addEventListener('click', async () => {
+  const url = new URL(httpsUrl(restaurant.siteUrl) || location.pathname, location.origin);
+  url.hash = '';
+  if (textMode) url.searchParams.set('view', 'text');
+  const title = local(restaurant.wordmark) || 'Food El Benna';
+  byId('share-status').textContent = '';
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, url: url.href });
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(url.href);
+      byId('share-status').textContent = getText('shareCopied');
+      return;
+    } catch { /* A selectable link is available when clipboard access is blocked. */ }
+  }
+  const input = byId('share-url');
+  input.value = url.href;
+  shareDialog.showModal();
+  input.select();
+});
+byId('share-close').addEventListener('click', () => shareDialog.close());
 
 languagePicker.addEventListener('click', (event) => {
   const button = event.target.closest('[data-language]');
@@ -753,7 +903,7 @@ function openDish(event) {
 featuredItems.addEventListener('click', openDish);
 menuItems.addEventListener('click', openDish);
 byId('dialog-close').addEventListener('click', () => dialog.close());
-for (const modal of [dialog, cartDialog]) {
+for (const modal of [dialog, cartDialog, shareDialog]) {
   modal.addEventListener('click', (event) => {
     if (event.target !== modal) return;
     const { left, right, top, bottom } = modal.getBoundingClientRect();
@@ -806,4 +956,4 @@ window.addEventListener('storage', (event) => {
 });
 
 initialize();
-requestAnimationFrame(() => animate(document.querySelector('.hero-content').children, { y: 12, opacity: .75 }, .36, .045));
+loadMotion();
