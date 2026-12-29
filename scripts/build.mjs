@@ -10,6 +10,13 @@ const [template, restaurantText, translationText, qrTemplate, menuText] = await 
 );
 const restaurant = JSON.parse(restaurantText);
 if (JSON.parse(menuText).status === 'demo') restaurant.demo = true;
+if (process.env.MENU_SITE_URL) {
+  const deploymentUrl = httpsUrl(process.env.MENU_SITE_URL);
+  if (!deploymentUrl) throw new Error('MENU_SITE_URL must be a valid HTTPS URL.');
+  const site = new URL(deploymentUrl);
+  if (!site.pathname.endsWith('/')) site.pathname += '/';
+  restaurant.siteUrl = site.href;
+}
 const translations = JSON.parse(translationText);
 const language = languageCode(restaurant.defaultLanguage);
 const copy = translations[language];
@@ -101,7 +108,8 @@ await mkdir(output, { recursive: true });
 await Promise.all([
   writeFile(new URL('index.html', output), page),
   writeFile(new URL('qr.html', output), qrPage),
-  ...['assets', 'app.js', 'cart.mjs', 'content.mjs', 'hero-load.js', 'icons.mjs', 'styles.css', 'qr.css', 'restaurant.json', 'menu.json', 'translations.json'].map(
+  writeFile(new URL('restaurant.json', output), JSON.stringify(restaurant, null, 2) + '\n'),
+  ...['assets', 'app.js', 'cart.mjs', 'content.mjs', 'hero-load.js', 'icons.mjs', 'styles.css', 'qr.css', 'menu.json', 'translations.json'].map(
     (entry) => cp(new URL(entry, project), new URL(entry, output), { recursive: true }),
   ),
 ]);
