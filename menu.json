@@ -1,0 +1,668 @@
+{
+  "categories": [
+    {
+      "id": "tacos",
+      "icon": "tacos",
+      "name": {
+        "fr": "Tacos",
+        "ar": "تاكو",
+        "en": "Tacos"
+      }
+    },
+    {
+      "id": "burgers",
+      "icon": "burgers",
+      "name": {
+        "fr": "Burgers",
+        "ar": "برغر",
+        "en": "Burgers"
+      }
+    },
+    {
+      "id": "pizzas",
+      "icon": "pizzas",
+      "name": {
+        "fr": "Pizzas",
+        "ar": "بيتزا",
+        "en": "Pizzas"
+      }
+    },
+    {
+      "id": "paninis",
+      "icon": "paninis",
+      "name": {
+        "fr": "Paninis",
+        "ar": "بانيني",
+        "en": "Paninis"
+      }
+    },
+    {
+      "id": "sandwichs",
+      "icon": "sandwichs",
+      "name": {
+        "fr": "Sandwichs",
+        "ar": "ساندويتشات",
+        "en": "Sandwiches"
+      }
+    },
+    {
+      "id": "shawarma",
+      "icon": "shawarma",
+      "name": {
+        "fr": "Shawarma",
+        "ar": "شاورما",
+        "en": "Shawarma"
+      }
+    },
+    {
+      "id": "formules",
+      "icon": "formules",
+      "name": {
+        "fr": "Formules",
+        "ar": "وجبات كومبو",
+        "en": "Combos"
+      }
+    },
+    {
+      "id": "supplements",
+      "icon": "supplements",
+      "name": {
+        "fr": "Suppléments",
+        "ar": "إضافات",
+        "en": "Extras"
+      }
+    },
+    {
+      "id": "boissons",
+      "icon": "boissons",
+      "name": {
+        "fr": "Boissons",
+        "ar": "مشروبات",
+        "en": "Drinks"
+      }
+    },
+    {
+      "id": "desserts",
+      "icon": "desserts",
+      "name": {
+        "fr": "Desserts",
+        "ar": "حلويات",
+        "en": "Desserts"
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "double-smash",
+      "category": "burgers",
+      "name": {
+        "fr": "Double Smash",
+        "ar": "دبل سماش",
+        "en": "Double Smash"
+      },
+      "description": {
+        "fr": "Deux steaks smashés, cheddar fondant, pickles et sauce maison.",
+        "ar": "قطعتا لحم سماش وشيدر ذائب ومخلل وصلصة خاصة.",
+        "en": "Two smashed beef patties, melted cheddar, pickles and house sauce."
+      },
+      "image": "assets/food/double-smash.webp",
+      "price": 55,
+      "available": true,
+      "bestSeller": true,
+      "extras": [
+        {
+          "name": {
+            "fr": "Steak smash",
+            "ar": "قطعة لحم سماش",
+            "en": "Smash patty"
+          },
+          "price": 18
+        },
+        {
+          "name": {
+            "fr": "Cheddar",
+            "ar": "جبنة شيدر",
+            "en": "Cheddar"
+          },
+          "price": 6
+        }
+      ]
+    },
+    {
+      "id": "tacos-crispy",
+      "category": "tacos",
+      "name": {
+        "fr": "Tacos Crispy",
+        "ar": "تاكو كريسبي",
+        "en": "Crispy Chicken Tacos"
+      },
+      "description": {
+        "fr": "Poulet croustillant, frites et sauce fromagère dans une tortilla grillée.",
+        "ar": "دجاج مقرمش وبطاطس مقلية وصلصة جبن في تورتيلا مشوية.",
+        "en": "Crispy chicken, fries and cheese sauce in a toasted tortilla."
+      },
+      "image": "assets/food/tacos-crispy.webp",
+      "price": 45,
+      "available": true,
+      "bestSeller": true,
+      "sizes": [
+        {
+          "label": "M",
+          "price": 45
+        },
+        {
+          "label": "L",
+          "price": 55
+        },
+        {
+          "label": "XL",
+          "price": 65
+        }
+      ],
+      "extras": [
+        {
+          "name": {
+            "fr": "Cheddar",
+            "ar": "جبنة شيدر",
+            "en": "Cheddar"
+          },
+          "price": 6
+        },
+        {
+          "name": {
+            "fr": "Sauce maison",
+            "ar": "صلصة خاصة",
+            "en": "House sauce"
+          },
+          "price": 4
+        }
+      ]
+    },
+    {
+      "id": "pizza-pepperoni",
+      "category": "pizzas",
+      "name": {
+        "fr": "Pizza Pepperoni",
+        "ar": "بيتزا بيبروني",
+        "en": "Pepperoni Pizza"
+      },
+      "description": {
+        "fr": "Sauce tomate, mozzarella fondante et pepperoni de bœuf.",
+        "ar": "صلصة طماطم وموزاريلا ذائبة وبيبروني بقري.",
+        "en": "Tomato sauce, melted mozzarella and beef pepperoni."
+      },
+      "image": "assets/food/pizza-pepperoni.webp",
+      "price": 59,
+      "available": true,
+      "bestSeller": true,
+      "sizes": [
+        {
+          "label": "M",
+          "price": 59
+        },
+        {
+          "label": "L",
+          "price": 75
+        },
+        {
+          "label": "XL",
+          "price": 89
+        }
+      ],
+      "extras": [
+        {
+          "name": {
+            "fr": "Mozzarella",
+            "ar": "جبنة موزاريلا",
+            "en": "Mozzarella"
+          },
+          "price": 8
+        }
+      ]
+    },
+    {
+      "id": "tacos-boeuf",
+      "category": "tacos",
+      "name": {
+        "fr": "Tacos Bœuf",
+        "ar": "تاكو باللحم",
+        "en": "Beef Tacos"
+      },
+      "description": {
+        "fr": "Bœuf haché épicé, frites et cheddar dans une tortilla grillée.",
+        "ar": "لحم بقري مفروم متبل وبطاطس مقلية وشيدر في تورتيلا مشوية.",
+        "en": "Seasoned minced beef, fries and cheddar in a toasted tortilla."
+      },
+      "image": "assets/food/tacos-boeuf.webp",
+      "price": 49,
+      "available": true,
+      "bestSeller": false,
+      "sizes": [
+        {
+          "label": "M",
+          "price": 49
+        },
+        {
+          "label": "L",
+          "price": 59
+        },
+        {
+          "label": "XL",
+          "price": 69
+        }
+      ],
+      "extras": [
+        {
+          "name": {
+            "fr": "Cheddar",
+            "ar": "جبنة شيدر",
+            "en": "Cheddar"
+          },
+          "price": 6
+        },
+        {
+          "name": {
+            "fr": "Sauce maison",
+            "ar": "صلصة خاصة",
+            "en": "House sauce"
+          },
+          "price": 4
+        }
+      ]
+    },
+    {
+      "id": "tacos-mixte",
+      "category": "tacos",
+      "name": {
+        "fr": "Tacos Mixte",
+        "ar": "تاكو ميكس",
+        "en": "Mixed Tacos"
+      },
+      "description": {
+        "fr": "Bœuf, poulet grillé, frites et sauce fromagère.",
+        "ar": "لحم بقري ودجاج مشوي وبطاطس مقلية وصلصة جبن.",
+        "en": "Beef, grilled chicken, fries and cheese sauce."
+      },
+      "image": "assets/food/tacos-mixte.webp",
+      "price": 55,
+      "available": true,
+      "bestSeller": false,
+      "sizes": [
+        {
+          "label": "M",
+          "price": 55
+        },
+        {
+          "label": "L",
+          "price": 65
+        },
+        {
+          "label": "XL",
+          "price": 75
+        }
+      ],
+      "extras": [
+        {
+          "name": {
+            "fr": "Sauce maison",
+            "ar": "صلصة خاصة",
+            "en": "House sauce"
+          },
+          "price": 4
+        }
+      ]
+    },
+    {
+      "id": "crispy-burger",
+      "category": "burgers",
+      "name": {
+        "fr": "Crispy Chicken Burger",
+        "ar": "برغر دجاج مقرمش",
+        "en": "Crispy Chicken Burger"
+      },
+      "description": {
+        "fr": "Poulet croustillant, coleslaw croquant et sauce maison.",
+        "ar": "دجاج مقرمش وسلطة ملفوف وصلصة خاصة.",
+        "en": "Crispy chicken, crunchy slaw and house sauce."
+      },
+      "image": "assets/food/crispy-burger.webp",
+      "price": 48,
+      "available": true,
+      "bestSeller": false,
+      "extras": [
+        {
+          "name": {
+            "fr": "Cheddar",
+            "ar": "جبنة شيدر",
+            "en": "Cheddar"
+          },
+          "price": 6
+        },
+        {
+          "name": {
+            "fr": "Frites",
+            "ar": "بطاطس مقلية",
+            "en": "Fries"
+          },
+          "price": 15
+        }
+      ]
+    },
+    {
+      "id": "pizza-margherita",
+      "category": "pizzas",
+      "name": {
+        "fr": "Pizza Margherita",
+        "ar": "بيتزا مارغريتا",
+        "en": "Margherita Pizza"
+      },
+      "description": {
+        "fr": "Sauce tomate, mozzarella et basilic frais.",
+        "ar": "صلصة طماطم وموزاريلا وريحان طازج.",
+        "en": "Tomato sauce, mozzarella and fresh basil."
+      },
+      "image": "assets/food/pizza-margherita.webp",
+      "price": 45,
+      "available": true,
+      "bestSeller": false,
+      "sizes": [
+        {
+          "label": "M",
+          "price": 45
+        },
+        {
+          "label": "L",
+          "price": 59
+        },
+        {
+          "label": "XL",
+          "price": 69
+        }
+      ],
+      "extras": [
+        {
+          "name": {
+            "fr": "Mozzarella",
+            "ar": "جبنة موزاريلا",
+            "en": "Mozzarella"
+          },
+          "price": 8
+        }
+      ]
+    },
+    {
+      "id": "panini-dinde",
+      "category": "paninis",
+      "name": {
+        "fr": "Panini Dinde & Fromage",
+        "ar": "بانيني ديك رومي وجبن",
+        "en": "Turkey & Cheese Panini"
+      },
+      "description": {
+        "fr": "Dinde fumée et fromage fondant dans un pain grillé.",
+        "ar": "ديك رومي مدخن وجبن ذائب في خبز مشوي.",
+        "en": "Smoked turkey and melted cheese in toasted bread."
+      },
+      "image": "assets/food/panini-dinde.webp",
+      "price": 32,
+      "available": true,
+      "bestSeller": false,
+      "extras": [
+        {
+          "name": {
+            "fr": "Frites",
+            "ar": "بطاطس مقلية",
+            "en": "Fries"
+          },
+          "price": 15
+        }
+      ]
+    },
+    {
+      "id": "panini-pesto",
+      "category": "paninis",
+      "name": {
+        "fr": "Panini Poulet Pesto",
+        "ar": "بانيني دجاج وبيستو",
+        "en": "Chicken Pesto Panini"
+      },
+      "description": {
+        "fr": "Poulet grillé, pesto au basilic et mozzarella.",
+        "ar": "دجاج مشوي وبيستو الريحان وموزاريلا.",
+        "en": "Grilled chicken, basil pesto and mozzarella."
+      },
+      "image": "assets/food/panini-pesto.webp",
+      "price": 38,
+      "available": true,
+      "bestSeller": false,
+      "extras": [
+        {
+          "name": {
+            "fr": "Mozzarella",
+            "ar": "جبنة موزاريلا",
+            "en": "Mozzarella"
+          },
+          "price": 8
+        }
+      ]
+    },
+    {
+      "id": "sandwich-steak",
+      "category": "sandwichs",
+      "name": {
+        "fr": "Sandwich Steak",
+        "ar": "ساندويتش ستيك",
+        "en": "Steak Sandwich"
+      },
+      "description": {
+        "fr": "Bœuf grillé, laitue, oignons et sauce maison dans une baguette.",
+        "ar": "لحم بقري مشوي وخس وبصل وصلصة خاصة في خبز باغيت.",
+        "en": "Grilled beef, lettuce, onions and house sauce in a baguette."
+      },
+      "image": "assets/food/sandwich-steak.webp",
+      "price": 39,
+      "available": true,
+      "bestSeller": false,
+      "extras": [
+        {
+          "name": {
+            "fr": "Cheddar",
+            "ar": "جبنة شيدر",
+            "en": "Cheddar"
+          },
+          "price": 6
+        },
+        {
+          "name": {
+            "fr": "Frites",
+            "ar": "بطاطس مقلية",
+            "en": "Fries"
+          },
+          "price": 15
+        }
+      ]
+    },
+    {
+      "id": "shawarma-poulet",
+      "category": "shawarma",
+      "name": {
+        "fr": "Shawarma Poulet",
+        "ar": "شاورما دجاج",
+        "en": "Chicken Shawarma"
+      },
+      "description": {
+        "fr": "Poulet mariné, crudités, pickles et crème à l’ail.",
+        "ar": "دجاج متبل وخضار طازجة ومخللات وصلصة ثوم.",
+        "en": "Marinated chicken, fresh vegetables, pickles and garlic cream."
+      },
+      "image": "assets/food/shawarma-poulet.webp",
+      "price": 40,
+      "available": true,
+      "bestSeller": false,
+      "extras": [
+        {
+          "name": {
+            "fr": "Frites",
+            "ar": "بطاطس مقلية",
+            "en": "Fries"
+          },
+          "price": 15
+        },
+        {
+          "name": {
+            "fr": "Sauce maison",
+            "ar": "صلصة خاصة",
+            "en": "House sauce"
+          },
+          "price": 4
+        }
+      ]
+    },
+    {
+      "id": "formule-smash",
+      "category": "formules",
+      "name": {
+        "fr": "Formule Smash",
+        "ar": "وجبة سماش",
+        "en": "Smash Combo"
+      },
+      "description": {
+        "fr": "Smash burger au cheddar, frites dorées et cola.",
+        "ar": "سماش برغر بالشيدر وبطاطس مقلية وكولا.",
+        "en": "Cheddar smash burger, golden fries and cola."
+      },
+      "image": "assets/food/formule-smash.webp",
+      "price": 69,
+      "available": true,
+      "bestSeller": false,
+      "extras": [
+        {
+          "name": {
+            "fr": "Steak smash",
+            "ar": "قطعة لحم سماش",
+            "en": "Smash patty"
+          },
+          "price": 18
+        }
+      ]
+    },
+    {
+      "id": "frites",
+      "category": "supplements",
+      "name": {
+        "fr": "Frites Dorées",
+        "ar": "بطاطس مقلية",
+        "en": "Golden Fries"
+      },
+      "description": {
+        "fr": "Frites fines et croustillantes, légèrement salées.",
+        "ar": "بطاطس رفيعة ومقرمشة مع رشة ملح.",
+        "en": "Thin, crispy fries with a light pinch of salt."
+      },
+      "image": "assets/food/frites.webp",
+      "price": 15,
+      "available": true,
+      "bestSeller": false,
+      "extras": [
+        {
+          "name": {
+            "fr": "Sauce maison",
+            "ar": "صلصة خاصة",
+            "en": "House sauce"
+          },
+          "price": 4
+        }
+      ]
+    },
+    {
+      "id": "cheddar",
+      "category": "supplements",
+      "name": {
+        "fr": "Sauce Cheddar",
+        "ar": "صلصة شيدر",
+        "en": "Cheddar Sauce"
+      },
+      "description": {
+        "fr": "Une portion de sauce crémeuse au cheddar.",
+        "ar": "حصة من صلصة الشيدر الكريمية.",
+        "en": "A side of creamy cheddar sauce."
+      },
+      "image": "assets/food/cheddar.webp",
+      "price": 6,
+      "available": true,
+      "bestSeller": false
+    },
+    {
+      "id": "citronnade",
+      "category": "boissons",
+      "name": {
+        "fr": "Citronnade Menthe",
+        "ar": "ليمون بالنعناع",
+        "en": "Mint Lemonade"
+      },
+      "description": {
+        "fr": "Citron pressé, menthe fraîche et glaçons.",
+        "ar": "ليمون معصور ونعناع طازج ومكعبات ثلج.",
+        "en": "Freshly squeezed lemon, mint and ice."
+      },
+      "image": "assets/food/citronnade.webp",
+      "price": 24,
+      "available": true,
+      "bestSeller": false
+    },
+    {
+      "id": "cola",
+      "category": "boissons",
+      "name": {
+        "fr": "Cola Glacé",
+        "ar": "كولا باردة",
+        "en": "Iced Cola"
+      },
+      "description": {
+        "fr": "Cola frais servi sur glace.",
+        "ar": "كولا باردة تُقدّم مع الثلج.",
+        "en": "Chilled cola served over ice."
+      },
+      "image": "assets/food/cola.webp",
+      "price": 15,
+      "available": true,
+      "bestSeller": false
+    },
+    {
+      "id": "brownie",
+      "category": "desserts",
+      "name": {
+        "fr": "Brownie Chocolat",
+        "ar": "براوني بالشوكولاتة",
+        "en": "Chocolate Brownie"
+      },
+      "description": {
+        "fr": "Brownie au chocolat noir et glace vanille.",
+        "ar": "براوني بالشوكولاتة الداكنة وآيس كريم الفانيلا.",
+        "en": "Dark chocolate brownie with vanilla ice cream."
+      },
+      "image": "assets/food/brownie.webp",
+      "price": 29,
+      "available": true,
+      "bestSeller": false
+    },
+    {
+      "id": "sundae",
+      "category": "desserts",
+      "name": {
+        "fr": "Sundae Caramel",
+        "ar": "صنداي كراميل",
+        "en": "Caramel Sundae"
+      },
+      "description": {
+        "fr": "Glace vanille et coulis au caramel.",
+        "ar": "آيس كريم الفانيلا مع صلصة الكراميل.",
+        "en": "Vanilla soft serve with caramel sauce."
+      },
+      "image": "assets/food/sundae.webp",
+      "price": 22,
+      "available": false,
+      "bestSeller": false
+    }
+  ]
+}

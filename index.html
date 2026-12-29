@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Smash Club | Carte et prix</title>
+  <meta name="description" content="Découvrez la carte de démonstration de Smash Club, un snack de street food. Burgers, tacos, pizzas et plus, avec prix indicatifs en dirhams marocains.">
+  <meta name="theme-color" content="#f8f8f3">
+  <meta name="robots" content="noindex, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_MA">
+  <meta property="og:site_name" content="Smash Club">
+  <meta property="og:title" content="Smash Club | Carte et prix">
+  <meta property="og:description" content="Découvrez la carte de démonstration de Smash Club, un snack de street food. Burgers, tacos, pizzas et plus, avec prix indicatifs en dirhams marocains.">
+  <meta property="og:image" content="assets/food/social.webp">
+  <meta property="og:image:alt" content="Double smash burger au cheddar, pickles et pain brioché">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- canonical -->
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="assets/vendor/gsap.min.js" defer></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#menu" data-text="skip">Aller à la carte</a>
+  <header class="site-header" id="top">
+    <div class="shell header-inner">
+      <a class="brand" href="#top">
+        <img data-brand-logo src="assets/logo.png" width="44" height="44" alt="">
+        <span class="brand-type"><bdi data-brand-wordmark>SMASH CLUB.</bdi><span data-brand-tagline>STREET FOOD</span></span>
+      </a>
+      <nav class="header-nav" aria-label="Navigation principale" data-label="navigation">
+        <a href="#best-sellers" id="nav-featured" data-text="navFeatured">Les favoris</a>
+        <a href="#menu" data-text="navMenu">La carte</a>
+      </nav>
+      <div class="header-actions">
+        <span class="demo-badge" data-demo data-text="demoBadge">CARTE DÉMO</span>
+        <details class="language" id="language">
+          <summary>
+            <span class="icon" data-icon="globe"></span><bdi id="language-current">FR</bdi><span class="icon language-chevron" data-icon="chevron"></span>
+            <span class="visually-hidden" data-text="language">Changer la langue</span>
+          </summary>
+          <div class="language-options">
+            <button type="button" lang="fr" dir="ltr" data-language="fr" aria-pressed="true">Français</button>
+            <button type="button" lang="ar" dir="rtl" data-language="ar" aria-pressed="false">العربية</button>
+            <button type="button" lang="en" dir="ltr" data-language="en" aria-pressed="false">English</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="hero shell" aria-labelledby="hero-title">
+      <picture class="hero-media">
+        <source media="(max-width: 700px)" srcset="assets/food/hero-mobile.webp">
+        <img src="assets/food/hero.webp" width="1200" height="800" alt="Double smash burger au cheddar, pickles et pain brioché" fetchpriority="high">
+      </picture>
+      <div class="hero-content">
+        <p class="hero-eyebrow" id="hero-eyebrow"><span class="hero-signal" aria-hidden="true"></span><span>STREET FOOD, FAIT MINUTE</span></p>
+        <h1 class="hero-title" id="hero-title"><span>LE GOÛT</span><span>EN GRAND.</span></h1>
+        <p class="hero-description" id="hero-description">Burgers smashés, tacos généreux et frites bien dorées.</p>
+        <a class="primary-button" href="#menu"><span data-text="menuCta">Voir le menu</span><span class="icon" data-icon="down"></span></a>
+      </div>
+      <span class="hero-spark" data-icon="spark" aria-hidden="true"></span>
+    </section>
+    <section class="featured shell" id="best-sellers" aria-labelledby="featured-title" data-loading>
+      <div class="section-heading">
+        <div>
+          <h2 id="featured-title" data-text="featured">Les Best Sellers</h2>
+          <p data-demo data-text="demoNote">Menu de démonstration · Prix indicatifs</p>
+        </div>
+        <a class="text-link" href="#menu"><span data-text="fullMenu">Toute la carte</span><span class="icon" data-icon="up-right"></span></a>
+      </div>
+      <div class="featured-grid" id="featured-items" aria-busy="true">
+        <div class="card-placeholder" aria-hidden="true"></div>
+        <div class="card-placeholder" aria-hidden="true"></div>
+        <div class="card-placeholder" aria-hidden="true"></div>
+      </div>
+    </section>
+    <section class="menu-section shell" id="menu" aria-labelledby="menu-title">
+      <div class="menu-heading">
+        <div>
+          <h2 id="menu-title" data-text="menu">La carte</h2>
+          <p class="demo-note" data-demo data-text="demoNote">Menu de démonstration · Prix indicatifs</p>
+        </div>
+        <div class="search-box" id="search-box" role="search" aria-label="Rechercher un plat" data-label="search" hidden>
+          <label class="visually-hidden" for="menu-search" data-text="search">Rechercher un plat</label>
+          <span class="icon" data-icon="search"></span>
+          <input id="menu-search" type="search" autocomplete="off" placeholder="Un plat, un ingrédient…">
+          <button class="icon-button search-clear" id="search-clear" type="button" data-label="clearSearch" aria-label="Effacer la recherche" hidden>
+            <span class="icon" data-icon="close"></span>
+          </button>
+        </div>
+      </div>
+      <nav class="category-bar" id="category-bar" aria-label="Catégories de la carte" data-label="categories" hidden>
+        <div class="category-track" id="category-track"></div>
+      </nav>
+      <p class="result-count" id="result-count" role="status" aria-atomic="true"></p>
+      <div id="menu-items" aria-busy="true"></div>
+      <div class="message-panel" id="menu-state" role="status">
+        <p data-text="loading">Chargement de la carte…</p>
+      </div>
+      <noscript><p class="message-panel" data-text="noScript">Activez JavaScript pour consulter la carte.</p></noscript>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand" href="#top">
+        <img data-brand-logo src="assets/logo.png" width="44" height="44" alt="" loading="lazy">
+        <span class="brand-type"><bdi data-brand-wordmark>SMASH CLUB.</bdi><span data-brand-tagline>STREET FOOD</span></span>
+      </a>
+      <p class="footer-hours">
+        <span class="icon" data-icon="clock"></span>
+        <span><strong data-text="hours">Horaires</strong><span id="restaurant-hours">Tous les jours · 12h00 – 23h00</span></span>
+      </p>
+      <p class="credit"><span data-text="credit">Designed by</span> <a id="studio-link" href="https://oualidigital.com/" target="_blank" rel="noopener noreferrer"><bdi>Ouali Digital</bdi><span class="icon" data-icon="up-right"></span></a></p>
+    </div>
+  </footer>
+  <dialog class="dish-dialog" id="dish-dialog" aria-labelledby="dish-title">
+    <button class="icon-button dialog-close" id="dialog-close" type="button" data-label="close" aria-label="Fermer" autofocus>
+      <span class="icon" data-icon="close"></span>
+    </button>
+    <div id="dish-details"></div>
+  </dialog>
+</body>
+</html>
